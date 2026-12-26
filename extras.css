@@ -1,0 +1,152 @@
+#waves{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+header,main,footer{position:relative;z-index:1}
+header{position:sticky!important}
+#prefs{position:fixed;bottom:14px;left:14px;z-index:10000;display:flex;gap:6px}
+#prefs button{font:700 13px inherit;padding:9px 13px;border-radius:999px;cursor:pointer;background:var(--bg);color:var(--txt);border:1px solid var(--a1)}
+:root[data-theme=light]{--bg:#f3f5fc;--card:rgba(255,255,255,.88);--line:rgba(35,45,100,.16);--txt:#151a33;--mut:#4c5677;--a1:#6d3fe0;--a2:#0877a8;--ok:#0a7d5e;--warn:#96580a;--bad:#c22d48;--glass:rgba(255,255,255,.9);color-scheme:light}
+[data-theme=light] body{background:var(--bg)!important;color:var(--txt)!important}
+[data-theme=light] body:before,[data-theme=light] body:after{opacity:.15}
+[data-theme=light] header{background:rgba(255,255,255,.9)!important;border-bottom-color:var(--line)!important}
+[data-theme=light] :is(.card,.stat,.q,.mcard,.authcard,.level-card,.daily-card){background:var(--card)!important;color:var(--txt)!important;border-color:var(--line)!important}
+[data-theme=light] .authgate{background:rgba(243,245,252,.96)!important}
+[data-theme=light] :is(h1,h2,h3,p,li,b,label,.logo,.level-number):not(.grad){color:var(--txt)}
+[data-theme=light] :is(input,textarea,select,.opt,.chip,.nv,.btn.ghost,.uchip){color:var(--txt)!important;background:#fff!important;border-color:var(--line)!important}
+[data-theme=light] :is(.nv.act,.chip.act,.opt.sel){background:var(--a1)!important;color:#fff!important}
+.mk-logo{width:34px;height:34px;min-width:34px;min-height:34px;flex:0 0 auto;overflow:visible;display:inline-block;opacity:1!important;visibility:visible!important}
+.mk-logo path{opacity:1!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}
+.mk-logo .bar-s{transform-box:fill-box;transform-origin:center;animation:talk 1.35s ease-in-out infinite}
+.mk-logo .bar-s:nth-of-type(3){animation-delay:.2s}
+.mk-logo .bar-s:nth-of-type(4){animation-delay:.4s}
+@keyframes talk{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+#splash{position:fixed;inset:0;z-index:10001;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);color:var(--txt);cursor:pointer;transition:opacity .5s}
+#splash .mk-logo{width:128px;height:128px}
+#splash b{font-size:44px;animation:rise .7s 1s ease both}
+#splash span{color:var(--mut);animation:rise .7s 1.35s ease both}
+#splash.out{opacity:0;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.mk-logo path,.mk-logo .bar-s{animation:none}#splash{display:none}}
+#cert{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(5,8,20,.9)}
+#cert img{max-width:min(820px,100%);max-height:75vh;border-radius:10px}
+#cert canvas{width:min(880px,100%,calc(75vh * 1200 / 850));height:auto;border-radius:10px;box-shadow:0 0 70px rgba(212,166,58,.35);animation:certIn .9s cubic-bezier(.2,.9,.3,1.2) both}
+#cert .btn:disabled{opacity:.45}
+@keyframes certIn{from{opacity:0;transform:perspective(1100px) rotateX(35deg) scale(.7)}}
+@media(prefers-reduced-motion:reduce){#cert canvas{animation:none}}
+/* التقييم الذاتي ملغي: احذف السطر التالي لإرجاعه */
+#view-assess,[data-view=assess],[onclick*="go('assess')"]{display:none!important}
+
+
+
+
+
+/* أنميشن لوجو صَدَاك الكبير + حركة اللوجو والكلمة + خلفية متحركة خفيفة وطويلة */
+@keyframes sadakLiveBg{
+ 0%{transform:translate3d(-2.5%,-2%,0) scale(1)}
+ 50%{transform:translate3d(2.5%,2%,0) scale(1.04)}
+ 100%{transform:translate3d(-2%,2.5%,0) scale(1.02)}
+}
+body::before{
+ animation:sadakLiveBg 20s ease-in-out infinite alternate;
+}
+#sadakBurst{
+ position:fixed;inset:0;z-index:20000;
+ display:grid;place-content:center;justify-items:center;gap:12px;
+ pointer-events:none;overflow:hidden;
+ opacity:0;transition:opacity .45s ease;
+}
+#sadakBurst.show{opacity:1}
+#sadakBurst .burst-bg{
+ position:absolute;inset:-18%;
+ background:
+  radial-gradient(circle at 28% 32%, rgba(124,92,255,.36), transparent 46%),
+  radial-gradient(circle at 72% 68%, rgba(0,212,255,.30), transparent 50%),
+  linear-gradient(135deg, rgba(12,16,36,.92), rgba(7,10,24,.95));
+ animation:sadakLiveBg 3.2s ease-in-out infinite alternate;
+}
+[data-theme=light] #sadakBurst .burst-bg{
+ background:
+  radial-gradient(circle at 28% 32%, rgba(124,92,255,.24), transparent 48%),
+  radial-gradient(circle at 72% 68%, rgba(0,184,230,.20), transparent 50%),
+  linear-gradient(135deg, rgba(243,245,252,.94), rgba(228,235,250,.96));
+}
+#sadakBurst .burst-stage{position:relative;z-index:2;width:200px;height:200px;display:grid;place-items:center}
+#sadakBurst .burst-ring{
+ position:absolute;width:128px;height:128px;border-radius:50%;
+ border:2px solid rgba(0,212,255,.75);
+ animation:sadakWave 2.6s ease-out forwards;
+}
+#sadakBurst .burst-ring:nth-child(2){border-color:rgba(124,92,255,.75);animation-delay:.35s}
+#sadakBurst .mk-logo{
+ position:relative;z-index:2;width:138px;height:138px;
+ animation:sadakLogoMove 3.0s ease-in-out forwards;
+}
+#sadakBurst .burst-title{
+ position:relative;z-index:2;font-size:34px;font-weight:900;color:var(--txt);
+ animation:sadakWordMove 3.0s ease-in-out forwards;
+}
+#sadakBurst .burst-sub{
+ position:relative;z-index:2;font-size:14px;font-weight:700;padding:6px 16px;
+ border-radius:999px;background:rgba(124,92,255,.26);border:1px solid rgba(0,212,255,.5);
+ color:var(--txt);animation:sadakWordMove 3.0s ease-in-out forwards;
+}
+@keyframes sadakWave{
+ 0%{transform:scale(.55);opacity:.9}
+ 100%{transform:scale(2.05);opacity:0}
+}
+@keyframes sadakLogoMove{
+ 0%{transform:translate3d(-24px,18px,0) scale(.55) rotate(-10deg);opacity:0}
+ 22%{transform:translate3d(10px,-8px,0) scale(1.08) rotate(5deg);opacity:1}
+ 55%{transform:translate3d(-8px,5px,0) scale(1.03) rotate(-3deg);opacity:1}
+ 82%{transform:translate3d(5px,-4px,0) scale(1.06) rotate(2deg);opacity:1}
+ 100%{transform:translate3d(0,-18px,0) scale(1.16) rotate(0deg);opacity:0}
+}
+@keyframes sadakWordMove{
+ 0%{transform:translate3d(24px,18px,0) scale(.94);opacity:0}
+ 22%{transform:translate3d(-8px,-4px,0) scale(1.03);opacity:1}
+ 55%{transform:translate3d(6px,4px,0) scale(1);opacity:1}
+ 82%{transform:translate3d(-4px,-3px,0) scale(1.02);opacity:1}
+ 100%{transform:translate3d(0,-16px,0) scale(.98);opacity:0}
+}
+
+/* خلفية متحركة باستمرار (عامة لجميع الصفحات) — للوضعين الداكن والفاتح */
+@keyframes sadakBgFlow{
+ 0%{background-position:0% 50%}
+ 50%{background-position:100% 50%}
+ 100%{background-position:0% 50%}
+}
+@keyframes sadakOrbDrift{
+ 0%{transform:translate3d(-4%,-3%,0) scale(1)}
+ 50%{transform:translate3d(4%,3%,0) scale(1.08)}
+ 100%{transform:translate3d(-3%,4%,0) scale(1.03)}
+}
+html,body{
+ min-height:100%;
+}
+body{
+ background:linear-gradient(-45deg,#070a1b,#161b47,#21134f,#082842,#0b1536)!important;
+ background-size:400% 400%!important;
+ background-attachment:fixed!important;
+ animation:sadakBgFlow 12s ease-in-out infinite!important;
+}
+[data-theme=light] body{
+ background:linear-gradient(-45deg,#eef2ff,#dbe7ff,#f0e3ff,#d7f3fc,#eef2ff)!important;
+ background-size:400% 400%!important;
+ background-attachment:fixed!important;
+ animation:sadakBgFlow 12s ease-in-out infinite!important;
+}
+body::before{
+ animation:sadakOrbDrift 12s ease-in-out infinite alternate!important;
+ will-change:transform;
+}
+body::after{
+ animation:sadakOrbDrift 16s ease-in-out infinite alternate-reverse!important;
+ will-change:transform;
+}
+#waves{
+ position:fixed!important;
+ inset:0!important;
+ width:100%!important;
+ height:100%!important;
+ z-index:0!important;
+ pointer-events:none!important;
+ opacity:0.9!important;
+}
