@@ -88,6 +88,59 @@ function boot(){
  if(sess&&users[sess]){enterApp(sess);return}
  $('authGate').classList.add('on');
 }
+function hashPwV2(pw, salt){
+ let h1=0x811c9dc5, h2=0x01000193;
+ const str=(salt||'')+'::'+pw+'::sadak_v25';
+ for(let i=0;i<str.length;i++){
+  const c=str.charCodeAt(i);
+  h1^=c; h1=Math.imul(h1,0x01000193)>>>0;
+  h2=(h2+Math.imul(c,131)+(i*17))>>>0;
+ }
+ return 'v2$'+h1.toString(36)+'$'+h2.toString(36)+'$'+pw.length;
+}
+function verifyPw(stored, pw, k){
+ if(!stored)return true;
+ if(stored.startsWith('v2$'))return stored===hashPwV2(pw, k);
+ return stored===hashPw(pw+k);
+}
+function togglePw(id, btn){
+ const el=$(id);if(!el)return;
+ const isPw=el.type==='password';
+ el.type=isPw?'text':'password';
+ if(btn)btn.textContent=isPw?'🙈':'👁';
+}
+function updPwStrength(){
+ const el=$('rgPass'), bar=$('pwBar'), hint=$('pwHint');
+ if(!el||!bar||!hint)return;
+ const v=el.value||'';
+ let score=0;
+ if(v.length>=6)score++;
+ if(v.length>=9)score++;
+ if(/[A-Za-zء-ي]/.test(v)&&/[0-9]/.test(v))score++;
+ if(/[^A-Za-z0-9ء-ي]/.test(v))score++;
+ const pct=[0,28,55,80,100][score]||0;
+ const col=['transparent','#ff6b81','#ffb454','#36c8f4','#2dd4a7'][score]||'transparent';
+ const lbl=['أدخل 6 أحرف فأكثر للأمان','ضعيفة — أضف أرقامًا أو طولًا أكبر','متوسطة — جيدة للحفظ المحلي','قوية — ممتاز','قوية جدًا — أمان عالٍ'][score]||'';
+ bar.style.width=pct+'%';
+ bar.style.background=col;
+ hint.textContent=v.length?'قوة كلمة المرور: '+lbl:'قوة كلمة المرور: أدخل 6 أحرف فأكثر للأمان';
+}
+function renderSavedAccounts(){
+ const box=$('savedAccBox');if(!box)return;
+ const users=loadUsers();
+ const keys=Object.keys(users).filter(k=>k!=='guest');
+ if(!keys.length){box.style.display='none';return}
+ box.style.display='block';
+ box.innerHTML='<div class="saved-acc-title">الحسابات المحفوظة على هذا الجهاز:</div><div class="saved-acc-list">'+
+  keys.slice(0,5).map(k=>`<button type="button" class="saved-acc-chip" onclick="quickPickAccount('${k.replace(/'/g,"\'")}')">${esc(users[k].n||k)}</button>`).join('')+'</div>';
+}
+function quickPickAccount(k){
+ const users=loadUsers();
+ if(!users[k])return;
+ $('liUser').value=users[k].n||k;
+ $('lErr').textContent='';
+ $('liPass').focus();
+}
 function authTab(t){
  const l=t==='login';
  $('tabLogin').classList.toggle('act',l);
@@ -96,10 +149,10 @@ function authTab(t){
  $('regForm').style.display=l?'none':'block';
  $('authTitle').textContent=l?'تسجيل الدخول':'إنشاء حسابك';
  $('aErr').textContent='';$('lErr').textContent='';
+ if(l)renderSavedAccounts();
 }
 function enterApp(u){
  CUR=u;UKEY='spk_v1_'+u;
- /* الدخول الفوري: أغلق البوابة أولًا قبل أي عملية أخرى */
  $('authGate').classList.remove('on');
  const users=loadUsers();
  const disp=u==='guest'?'زائر':((users[u]&&users[u].n)?users[u].n:u);
@@ -111,43 +164,73 @@ function enterApp(u){
  try{syncExerLockUI();renderEx();updateHome()}catch(e){console.error(e)}
  emit('login');
 }
+function showPassHint(){
+ const raw=($('liUser')?$('liUser').value.trim():'');
+ const err=$('lErr');if(!err)return;
+ if(!raw){err.textContent='اكتب اسمك أو اسم المستخدم أولًا لعرض التلميح';return}
+ const users=loadUsers();
+ let k=slug(raw);
+ if(!users[k]){
+  const byName=Object.keys(users).find(x=>{
+   const uo=users[x]||{};
+   return (uo.n||'').toLowerCase()===raw.toLowerCase()||(uo.u||'').toLowerCase()===raw.toLowerCase();
+  });
+  if(byName)k=byName;
+ }
+ if(!users[k]){err.textContent='لم يتم العثور على حساب بهذا الاسم';return}
+ const h=(users[k].hint||'').trim();
+ err.style.color=h?'var(--a2)':'#ffb9c3';
+ err.textContent=h?('تلميح كلمة المرور: '+h):'لم يتم حفظ تلميح لهذا الحساب';
+ setTimeout(()=>{if(err)err.style.color=''},4500);
+}
 function doReg(){
  const err=$('aErr');err.textContent='';
  try{
-  const name=$('rgName').value.trim(),pass=$('rgPass').value;
-  if(name.length<2){err.textContent='اكتب اسمك أولًا (حرفان على الأقل)';$('rgName').focus();return}
-  if(pass&&pass.length<4){err.textContent='إن استخدمت كلمة مرور فليكن 4 أحرف على الأقل';return}
+  const name=$('rgName').value.trim();
+  const customUser=($('rgUser')?$('rgUser').value.trim():'');
+  const role=($('rgRole')?$('rgRole').value:'تطوير الإلقاء والخطابة');
+  const pass=$('rgPass').value;
+  const pass2=($('rgPass2')?$('rgPass2').value:pass);
+  const hint=($('rgHint')?$('rgHint').value.trim():'');
+  if(name.length<2){err.textContent='اكتب اسمك الكامل أولًا (حرفان على الأقل)';$('rgName').focus();return}
+  if(!pass||pass.length<6){err.textContent='اختر كلمة مرور من 6 أحرف على الأقل لحماية حسابك';$('rgPass').focus();return}
+  if(pass!==pass2){err.textContent='كلمتا المرور غير متطابقتين';$('rgPass2').focus();return}
   const users=loadUsers();
-  let k=slug(name)||('user'+Date.now().toString(36));
+  let k=slug(customUser||name)||('user'+Date.now().toString(36));
   if(users[k])k=k+'_'+Date.now().toString(36).slice(-4);
-  users[k]={p:pass?hashPw(pass+k):null,n:name};
+  users[k]={p:hashPwV2(pass, k),n:name,u:customUser||k,role,hint,createdAt:Date.now()};
   stSet(USR_KEY,JSON.stringify(users));
   stSet(SES_KEY,k);
   enterApp(k);
-  toast('أهلاً '+name+'! دخلت حسابك — ابدأ التدريب فورًا 🎉');
+  toast('أهلاً '+name+'! تم إنشاء حسابك في صَدَاك بنجاح 🎉');
  }catch(e){
   enterApp('guest');
-  toast('دخلت كزائر بسبب منع التخزين في هذا المحيط','ok');
+  toast('تم الدخول كزائر بسبب قيود التخزين في المتصفح','ok');
  }
 }
 function doLogin(){
  const raw=$('liUser').value.trim(),pass=$('liPass').value;
+ const rem=$('liRemember')?$('liRemember').checked:true;
  const err=$('lErr');err.textContent='';
  if(!raw){err.textContent='اكتب اسمك أو اسم المستخدم';$('liUser').focus();return}
  const users=loadUsers();
  let k=slug(raw);
  if(!users[k]){
-  const byName=Object.keys(users).find(x=>(users[x].n||'').toLowerCase()===raw.toLowerCase());
+  const byName=Object.keys(users).find(x=>{
+   const uo=users[x]||{};
+   return (uo.n||'').toLowerCase()===raw.toLowerCase()||(uo.u||'').toLowerCase()===raw.toLowerCase();
+  });
   if(byName)k=byName;
  }
- if(!users[k]){err.textContent='لا يوجد حساب بهذا الاسم — أنشئ حسابًا جديدًا من التبويب الآخر';return}
+ if(!users[k]){err.textContent='لا يوجد حساب بهذا الاسم — أنشئ حسابًا جديدًا أولًا';return}
  if(users[k].p){
-  if(!pass){err.textContent='هذا الحساب محمي بكلمة مرور — اكتبها أولًا';return}
-  if(users[k].p!==hashPw(pass+k)){err.textContent='كلمة المرور غير صحيحة';return}
+  if(!pass){err.textContent='أدخل كلمة المرور الخاصة بحسابك';$('liPass').focus();return}
+  if(!verifyPw(users[k].p, pass, k)){err.textContent='كلمة المرور غير صحيحة';$('liPass').focus();return}
  }
- stSet(SES_KEY,k);
+ if(rem)stSet(SES_KEY,k);
+ else stDel(SES_KEY);
  enterApp(k);
- toast('أهلاً بعودتك '+users[k].n+' 👋 تقدمك محفوظ');
+ toast('أهلاً بعودتك '+(users[k].n||k)+' 👋 تقدمك محفوظ');
 }
 function guestMode(){
  stSet(SES_KEY,'guest');

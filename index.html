@@ -11,33 +11,96 @@
 </head>
 <body>
 
-<!-- بوابة تسجيل الدخول -->
+<!-- بوابة تسجيل الدخول الاحترافية -->
 <div id="authGate" class="authgate">
- <div class="authcard">
-  <div class="alogo">
-   <svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00d4ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><rect x="9" y="2" width="6" height="12" rx="3" stroke="url(#ag)" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="url(#ag)" stroke-width="2" stroke-linecap="round"/></svg>
-   صَدَاك
+ <div class="authcard authcard-studio">
+  <div class="auth-brand-hero">
+   <div class="auth-logo-ring">
+    <svg class="mk-logo auth-logo-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="sadakAuthGrad" x1="0" y1="0" x2="1" y2="1">
+       <stop offset="0" stop-color="#00d4ff"/>
+       <stop offset="1" stop-color="#8b5cf6"/>
+      </linearGradient>
+     </defs>
+     <path d="M14 8h36a8 8 0 0 1 8 8v24a8 8 0 0 1-8 8H30L16 58V48h-2a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" stroke="url(#sadakAuthGrad)" stroke-width="3.6" stroke-linejoin="round"/>
+     <rect class="bar-s" x="18" y="23" width="4" height="10" rx="2" fill="#00d4ff"/>
+     <rect class="bar-s" x="30" y="17" width="4" height="22" rx="2" fill="#8b5cf6"/>
+     <rect class="bar-s" x="42" y="21" width="4" height="14" rx="2" fill="#00d4ff"/>
+    </svg>
+   </div>
+   <div class="auth-brand-name">صَدَاك</div>
+   <div class="auth-brand-tag">منصة التدريب على الخطابة والإلقاء</div>
   </div>
-  <h2 id="authTitle" style="text-align:center">إنشاء حسابك</h2>
-  <p class="mut" style="text-align:center;margin-top:4px">اكتب اسمك واضغط زرًا واحدًا — تدخل المنصة فورًا، وكل حساب له تقدمه المحفوظ في متصفحك.</p>
+
+  <h2 id="authTitle" class="auth-heading">إنشاء حسابك</h2>
+  <p id="authSub" class="mut auth-sub">سجّل حسابك لحفظ تقييماتك وتمارينك وخطتك وشهاداتك على متصفحك.</p>
+
   <div class="atabs">
    <button id="tabReg" class="chip act" type="button" onclick="authTab('reg')">حساب جديد</button>
-   <button id="tabLogin" class="chip" type="button" onclick="authTab('login')">لدي حساب</button>
+   <button id="tabLogin" class="chip" type="button" onclick="authTab('login')">تسجيل الدخول</button>
   </div>
+
   <div id="regForm">
-   <input id="rgName" placeholder="اسمك (مثال: أحمد محمد)" autocomplete="name">
-   <input id="rgPass" type="password" placeholder="كلمة مرور (اختياري — لحماية حسابك)" autocomplete="new-password">
+   <label class="auth-lbl" for="rgName">الاسم الكامل</label>
+   <input id="rgName" placeholder="مثال: أحمد محمد" autocomplete="name">
+
+   <div class="auth-row-2">
+    <div>
+     <label class="auth-lbl" for="rgUser">اسم المستخدم</label>
+     <input id="rgUser" placeholder="مثال: ahmed_sadak" autocomplete="username">
+    </div>
+    <div>
+     <label class="auth-lbl" for="rgRole">الهدف التدريبي</label>
+     <select id="rgRole" class="auth-sel">
+      <option value="تطوير الإلقاء والخطابة">الإلقاء والخطابة</option>
+      <option value="الاستعداد للعروض التقديمية">العروض التقديمية</option>
+      <option value="تجاوز رهبة الجمهور">تجاوز الرهبة</option>
+      <option value="العمل الجماعي والتدريب">العمل الجماعي</option>
+     </select>
+    </div>
+   </div>
+
+   <label class="auth-lbl" for="rgPass">كلمة المرور</label>
+   <div class="pw-wrap">
+    <input id="rgPass" type="password" placeholder="6 أحرف أو أكثر" autocomplete="new-password" oninput="updPwStrength()">
+    <button type="button" class="pw-eye" onclick="togglePw('rgPass',this)" aria-label="إظهار كلمة المرور">👁</button>
+   </div>
+   <div class="pw-meter"><i id="pwBar"></i></div>
+   <div id="pwHint" class="hint" style="margin-top:4px">قوة كلمة المرور: أدخل 6 أحرف فأكثر للأمان</div>
+
+   <label class="auth-lbl" for="rgPass2">تأكيد كلمة المرور</label>
+   <div class="pw-wrap">
+    <input id="rgPass2" type="password" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password">
+    <button type="button" class="pw-eye" onclick="togglePw('rgPass2',this)" aria-label="إظهار تأكيد كلمة المرور">👁</button>
+   </div>
+
+   <label class="auth-lbl" for="rgHint">تلميح تذكير بكلمة المرور (اختياري)</label>
+   <input id="rgHint" placeholder="مثال: رقمي المفضل أو اسم مدينتي">
+
    <div id="aErr" class="aerr"></div>
-   <button class="btn" style="width:100%" type="button" onclick="doReg()">إنشاء الحساب والدخول فورًا 🚀</button>
+   <button class="btn auth-submit" type="button" onclick="doReg()">إنشاء الحساب والدخول 🚀</button>
   </div>
+
   <div id="loginForm" style="display:none">
-   <input id="liUser" placeholder="اسمك أو اسم المستخدم" autocomplete="username">
-   <input id="liPass" type="password" placeholder="كلمة المرور (اتركها فارغة إن كان حسابك بدون)" autocomplete="current-password">
+   <div id="savedAccBox" class="saved-acc-box" style="display:none"></div>
+   <label class="auth-lbl" for="liUser">الاسم أو اسم المستخدم</label>
+   <input id="liUser" placeholder="اكتب اسمك أو اسم المستخدم" autocomplete="username">
+   <label class="auth-lbl" for="liPass">كلمة المرور</label>
+   <div class="pw-wrap">
+    <input id="liPass" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+    <button type="button" class="pw-eye" onclick="togglePw('liPass',this)" aria-label="إظهار كلمة المرور">👁</button>
+   </div>
+   <div class="auth-meta-row">
+    <label class="auth-check"><input id="liRemember" type="checkbox" checked><span>تذكّر الجلسة</span></label>
+    <button type="button" class="auth-link-btn" onclick="showPassHint()">نسيت التلميح؟</button>
+   </div>
    <div id="lErr" class="aerr"></div>
-   <button class="btn" style="width:100%" type="button" onclick="doLogin()">دخول ➜</button>
+   <button class="btn auth-submit" type="button" onclick="doLogin()">دخول إلى حسابي ➜</button>
   </div>
-  <button class="btn ghost" style="width:100%;margin-top:10px" type="button" onclick="guestMode()">دخول كزائر (بدون حساب)</button>
-  <p class="hint" style="text-align:center;margin-top:12px">بدون بريد إلكتروني ولا تحقق — اسمك فقط وتدخل على طول. </p>
+
+  <button class="btn ghost" style="width:100%;margin-top:10px" type="button" onclick="guestMode()">تجربة سريعة كزائر</button>
+  <p class="hint" style="text-align:center;margin-top:12px">صَدَاك · تُحفظ بيانات حسابك وتقدمك محليًا في متصفحك.</p>
  </div>
 </div>
 
